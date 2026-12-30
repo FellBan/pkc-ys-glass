@@ -2,8 +2,11 @@
 
 基于 [curtinlv/pkc-ys](https://github.com/curtinlv/pkc-ys) 改造的 PKC 音色管理后台。保留原有音色库和 `/ysList` 接口，界面重做为 Apple 毛玻璃风格，并支持 Vercel + Vercel Blob 部署。
 
-<img width="1334" height="612" alt="image" src="https://github.com/user-attachments/assets/270eb2df-071b-4dc7-a727-c4760de93a6e" />
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FFellBan%2Fpkc-ys-glass&project-name=pkc-ys-glass&repository-name=pkc-ys-glass&env=PKC_USER%2CPKC_PASSWORD%2CPKC_MY%2CPKC_SESSION_SECRET%2CBLOB_READ_WRITE_TOKEN&envDescription=Set%20login%20credentials%2C%20API%20key%2C%20random%20session%20secret%20and%20a%20private%20Vercel%20Blob%20token.%20See%20the%20README%20for%20setup.&envLink=https%3A%2F%2Fgithub.com%2FFellBan%2Fpkc-ys-glass%23vercel-%E4%B8%80%E9%94%AE%E9%83%A8%E7%BD%B2)
 
+> 首次部署需准备私有 Vercel Blob 存储，并填写账号、密码等配置，详见下方说明。
+
+<img width="1334" height="612" alt="image" src="https://github.com/user-attachments/assets/270eb2df-071b-4dc7-a727-c4760de93a6e" />
 
 ## 改动亮点
 
@@ -32,14 +35,31 @@
 
 ## 部署
 
-### Vercel
+### Vercel 一键部署
 
-1. Fork 本仓库并导入 Vercel。
-2. 在项目中创建并连接 Vercel Blob（私有存储）。
-3. 配置 `PKC_SESSION_SECRET`、`PKC_USER`、`PKC_PASSWORD`、`PKC_MY`。
-4. 部署。数据保存在 Blob 的 `pkc/ys.json` 和 `pkc/settings.json`。
+1. 登录 Vercel，在 Storage 中创建一个 **Private（私有）Blob**，为新实例单独创建存储，获取它的 `BLOB_READ_WRITE_TOKEN`。不要使用生产实例的令牌部署演示项目。
+2. 点击 README 顶部的 **Deploy with Vercel** 按钮，选择 Git 账号并创建项目。
+3. 按部署页提示填写以下必填项，然后点击 Deploy：
 
-Vercel 环境下如果没有 Blob，会拒绝写入，避免数据写进临时文件系统后丢失。
+| 配置 | 填写内容 |
+| --- | --- |
+| `PKC_USER` | 自己设置的登录用户名 |
+| `PKC_PASSWORD` | 自己设置的强密码 |
+| `PKC_MY` | 自己设置的音色接口访问密钥 |
+| `PKC_SESSION_SECRET` | 独立生成的长随机字符串，重部署时保持一致 |
+| `BLOB_READ_WRITE_TOKEN` | 第一步私有 Blob 的读写令牌 |
+
+可在本机生成会话密钥，生成结果只填入 Vercel，不要提交到 Git：
+
+```bash
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+4. 部署完成后打开域名，用填写的账号密码登录。新建 Blob 的音色库初始为空，可在面板中添加音色或导入仓库自带的公开 `PKCYsManage/ys.json`。
+
+数据保存在私有 Blob 的 `pkc/ys.json` 和 `pkc/settings.json`。标准 Blob 读写令牌可解析出存储 ID；只有无法解析时才需要补填 `BLOB_STORE_ID`。环境变量调整后需要重新部署才能生效。
+
+部署按钮使用 [Vercel 官方 Deploy Button](https://vercel.com/docs/deploy-button) 流程，会在你的 Git 账号下复制仓库并提示填写必填环境变量。按钮不会替你创建 Blob；Vercel 环境下没有 Blob 会拒绝读取和写入，避免把临时文件当作持久化存储。
 
 ### Docker Compose
 
