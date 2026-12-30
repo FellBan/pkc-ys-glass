@@ -25,13 +25,15 @@
     input:focus { border-color: #0071e3; background: white; box-shadow: 0 0 0 4px rgba(0,113,227,.12); }
     button { width: 100%; height: 50px; margin-top: 16px; border: 0; border-radius: 15px; color: white; background: #0071e3; font-size: 15px; font-weight: 650; cursor: pointer; box-shadow: 0 10px 20px rgba(0,113,227,.2); transition: background-color .2s ease; }
     button:hover { background: #0077ed; }
-    .message { position: fixed; top: 20px; right: 20px; z-index: 10; width: min(420px, calc(100vw - 32px)); margin: 0; padding: 13px 16px; border: 1px solid rgba(255,255,255,.82); border-radius: 16px; color: #1d1d1f; background: rgba(255,255,255,.76); box-shadow: 0 16px 42px rgba(31,38,55,.16); backdrop-filter: blur(24px) saturate(150%); -webkit-backdrop-filter: blur(24px) saturate(150%); font-size: 14px; transition: opacity .2s ease, transform .2s ease; }
+    .message-stack { position: fixed; top: max(22px, env(safe-area-inset-top)); right: max(22px, env(safe-area-inset-right)); z-index: 2150; display: grid; gap: 10px; width: min(360px, calc(100% - 44px)); pointer-events: none; }
+    .message { position: relative; width: 100%; pointer-events: auto; overflow-wrap: anywhere; line-height: 1.5; margin: 0; padding: 13px 16px; border: 1px solid rgba(255,255,255,.82); border-radius: 16px; color: #1d1d1f; background: rgba(255,255,255,.76); box-shadow: 0 16px 42px rgba(31,38,55,.16); backdrop-filter: blur(24px) saturate(150%); -webkit-backdrop-filter: blur(24px) saturate(150%); font-size: 14px; transition: opacity .2s ease, transform .2s ease; }
     .message.success { color: #176b3a; background: rgba(232,248,238,.88); }
     .message.danger { color: #a12b24; background: rgba(255,238,237,.9); }
     .message.warning { color: #805100; background: rgba(255,247,220,.9); }
     .message.info { color: #174e78; background: rgba(230,244,255,.9); }
     .message.is-dismissed { opacity: 0; transform: translateY(-8px); pointer-events: none; }
-    @media (max-width: 600px) { .message { top: 12px; right: 12px; width: calc(100vw - 24px); } }
+    @media (max-width: 600px) { .message-stack { top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); width: min(360px, calc(100% - 24px)); } }
+    @media (prefers-reduced-motion: reduce) { .message { transition: none; } }
     .footer { margin-top: 24px; text-align: center; color: #86868b; font-size: 12px; }
     @media (max-width: 600px) {
       body { align-items: flex-start; padding-top: max(24px, env(safe-area-inset-top)); padding-bottom: max(24px, env(safe-area-inset-bottom)); }
@@ -40,13 +42,15 @@
   </style>
 </head>
 <body>
+  <div class="message-stack" aria-label="系统提示">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}<div class="message {{ category }}" role="{{ 'alert' if category in ['danger', 'warning'] else 'status' }}">{{ message }}</div>{% endfor %}
+    {% endwith %}
+  </div>
   <main class="login-shell">
     <div class="brand-mark"><img src="{{ url_for('static', filename='login-avatar.png') }}" alt="登录头像"></div>
     <h1>{{ titleName }}</h1>
     {% if titleName != '音色管理后台' %}<p class="subtitle">音色管理后台</p>{% endif %}
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% for category, message in messages %}<div class="message {{ category }}" role="{{ 'alert' if category in ['danger', 'warning'] else 'status' }}">{{ message }}</div>{% endfor %}
-    {% endwith %}
     <form method="POST" action="/login">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div class="field"><label for="username">用户名</label><input id="username" name="username" autocomplete="username" placeholder="输入用户名" required></div>
@@ -57,7 +61,10 @@
   </main>
   <script>
     document.querySelectorAll('.message').forEach(function(message) {
-      window.setTimeout(function() { message.classList.add('is-dismissed'); }, 3200);
+      window.setTimeout(function() {
+        message.classList.add('is-dismissed');
+        window.setTimeout(function() { message.remove(); }, 220);
+      }, 3200);
     });
   </script>
 </body>
