@@ -1,0 +1,10 @@
+.env
+.env.*
+PKCYsManage/config.json
+PKCYsManage/ys.json
+.git/
+.vercel/
+__pycache__/
+*/__pycache__/
+backup/
+*.pyc

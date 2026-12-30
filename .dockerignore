@@ -1,0 +1,12 @@
+.git
+.vercel
+.env
+.env.*
+__pycache__
+**/__pycache__
+*.pyc
+data
+backup
+PKCYsManage/system_settings.json
+PKCYsManage/backup
+tests

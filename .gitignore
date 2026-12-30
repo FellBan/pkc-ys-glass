@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+.vercel/
+__pycache__/
+*.pyc
+backup/
+data/
+PKCYsManage/system_settings.json
+PKCYsManage/backup/
+nohup.out
