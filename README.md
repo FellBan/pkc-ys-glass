@@ -2,7 +2,8 @@
 
 基于 [curtinlv/pkc-ys](https://github.com/curtinlv/pkc-ys) 改造的 PKC 音色管理后台。保留原有音色库和 `/ysList` 接口，界面重做为 Apple 毛玻璃风格，并支持 Vercel + Vercel Blob 部署。
 
-![preview](img.png)
+<img width="1334" height="612" alt="image" src="https://github.com/user-attachments/assets/270eb2df-071b-4dc7-a727-c4760de93a6e" />
+
 
 ## 改动亮点
 
